@@ -46,17 +46,23 @@ button{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6
 .more{margin:16px auto 0;display:block}
 .hint{font-size:11px;color:var(--muted)}.likes{font-weight:600;font-variant-numeric:tabular-nums;color:var(--fg);white-space:nowrap}
 button,a,.c input,.c select,.lk,.comment{touch-action:manipulation}
-@media (max-width:700px){
+.tools-tog{display:none}
+.bar-slim,.bar-tools{display:contents}
+@media (max-width:800px){
   body{font-size:16px}
   .wrap{padding:12px 12px 40px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-bottom:max(40px,env(safe-area-inset-bottom))}
   h1{font-size:20px}
   .sub{font-size:14px}
   .grid{grid-template-columns:1fr}
-  .bar{align-items:stretch}
-  .bar input[type=search],.bar label{flex:1 1 100%}
-  .bar label{flex-direction:column;align-items:stretch;gap:4px}
-  .bar select,.bar input,.c input,.c select,.lk,.comment,.nshops,.eur,button{font-size:16px;min-height:44px;border-radius:8px}
-  button{padding:10px 12px;flex:1 1 calc(50% - 8px)}
+  .bar{position:static;flex-direction:column;align-items:stretch;gap:0;padding:0;border:0}
+  .bar-slim{display:flex;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border-bottom:1px solid var(--line);padding:6px 0;min-height:40px}
+  .tools-tog{display:inline-flex;align-items:center;flex:0 0 auto;min-height:36px;padding:6px 10px;font-size:14px}
+  .bar-tools{display:none;flex-wrap:wrap;gap:8px;padding:8px 0 10px;border-bottom:1px solid var(--line)}
+  .bar.open .bar-tools{display:flex}
+  .bar-tools input[type=search],.bar-tools label{flex:1 1 100%}
+  .bar-tools label{flex-direction:column;align-items:stretch;gap:4px}
+  .bar-tools select,.bar-tools input,.c input,.c select,.lk,.comment,.nshops,.eur,.bar-tools button{font-size:16px;min-height:44px;border-radius:8px}
+  .bar-tools button{padding:10px 12px;flex:1 1 calc(50% - 8px)}
   .c{padding:12px;gap:8px}
   .row{gap:8px}
   .nshops{width:auto;flex:1 1 8em}
@@ -67,8 +73,12 @@ button,a,.c input,.c select,.lk,.comment{touch-action:manipulation}
 <div class="wrap">
   <h1>Цены Dior для карточек</h1>
   <p class="sub">Открой французскую ссылку, впиши цену в евро и наличие в бутиках Парижа. Всё сохраняется сразу в этом браузере (как раньше) — можно закрыть и вернуться. Сортировку можно сменить в шапке: по лайкам по всему списку или сначала карточки со ссылкой. Если шаблонная ссылка не открылась, вставь свою в поле внизу карточки. Отметки хранятся в этом браузере (на телефоне — в телефоне). Когда закончишь пачку, нажми «Скачать отметки» или «Скопировать в буфер» и пришли файл.</p>
-  <div class="bar">
-    <span class="prog" id="prog">Загрузка…</span>
+  <div class="bar" id="bar">
+    <div class="bar-slim">
+      <span class="prog" id="prog">Загрузка…</span>
+      <button type="button" class="tools-tog" id="tools-tog" aria-expanded="false" aria-controls="bar-tools">⚙ Фильтры</button>
+    </div>
+    <div class="bar-tools" id="bar-tools">
     <label for="f-cat">Категория <select id="f-cat"><option value="">все</option></select></label>
     <label for="f-sort">Сортировка <select id="f-sort">
       <option value="likes-desc">по лайкам: сначала со ссылкой, потом без (больше → меньше)</option>
@@ -83,6 +93,7 @@ button,a,.c input,.c select,.lk,.comment{touch-action:manipulation}
     <label>Импорт <input type="file" id="imp" accept=".json,.csv,application/json,text/csv" hidden></label>
     <button type="button" id="impbtn">Импорт файла</button>
     <button type="button" id="reload">Обновить список</button>
+    </div>
   </div>
   <div class="grid" id="grid"></div>
   <p class="empty" id="empty" hidden>Здесь пусто: все карточки этого фильтра заполнены</p>
@@ -267,6 +278,10 @@ $('#f-q').addEventListener('input', () => { shown = PAGE; render(); });
 $('#more').addEventListener('click', () => { shown += PAGE; render(); });
 $('#reload').addEventListener('click', () => location.reload());
 $('#impbtn').addEventListener('click', () => $('#imp').click());
+$('#tools-tog').addEventListener('click', () => {
+  const on = $('#bar').classList.toggle('open');
+  $('#tools-tog').setAttribute('aria-expanded', String(on));
+});
 
 function exportList(){
   const all = Object.assign({}, BAKED, VALS);
